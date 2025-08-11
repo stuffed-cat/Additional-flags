@@ -1,0 +1,56 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.gradle.userdev' version '7.0.145'
+}
+
+version = '0.1.0'
+group = 'com.example.currency'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+def neo_version = '20.1.85-beta'
+
+repositories {
+    maven { url = 'https://maven.neoforged.net/releases' }
+    mavenCentral()
+}
+
+dependencies {
+    // Userdev bundle gives mappings + loader
+    implementation "net.neoforged:neoforge:${neo_version}"
+}
+
+// 生成数据（如有需要）可以放入该目录
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// 运行配置（client/server/data）
+runs {
+    client {
+        workingDirectory project.file('run/client')
+        systemProperty 'forge.logging.console.level', 'debug'
+        modSource project.sourceSets.main
+    }
+    server {
+        workingDirectory project.file('run/server')
+        modSource project.sourceSets.main
+    }
+    data {
+        workingDirectory project.file('run/data')
+        // 生成数据资源 (示例命令) -- 需要你实现数据生成器代码后再使用
+        args '--mod', 'currency', '--all', '--output', file('src/generated/resources/'), '--existing', sourceSets.main.resources.srcDirs
+        modSource project.sourceSets.main
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') { expand 'version': project.version }
+}
+
+jar {
+    from('LICENSE') { rename { 'LICENSE_' + project.archivesBaseName } }
+}

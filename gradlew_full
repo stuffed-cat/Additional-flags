@@ -1,4 +1,0 @@
-#!/usr/bin/env sh
-# Placeholder asking user to generate proper wrapper.
-echo "Please generate Gradle wrapper: gradle wrapper --gradle-version 8.7" >&2
-exec gradle "$@"

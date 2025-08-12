@@ -5,6 +5,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -29,9 +30,9 @@ public class AdditionalFlagsMod {
         for (int i = 0; i < 90; i++) {
             String regName = String.format("banner_%02d", i + 1);
             String translationKey = "item.additional_flags." + regName;
-            // 注册自定义旗帜方块
-            RegistryObject<net.minecraft.world.level.block.Block> bannerBlock = BLOCKS.register(regName, () -> new net.minecraft.world.level.block.BannerBlock(net.minecraft.world.item.DyeColor.WHITE, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(0.8F).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion()));
-            RegistryObject<net.minecraft.world.level.block.Block> wallBannerBlock = BLOCKS.register(regName + "_wall", () -> new net.minecraft.world.level.block.WallBannerBlock(net.minecraft.world.item.DyeColor.WHITE, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(0.8F).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion()));
+            // 注册自定义旗帜方块，确保 BlockEntity 正确
+            RegistryObject<net.minecraft.world.level.block.Block> bannerBlock = BLOCKS.register(regName, () -> new com.hanxi.additional_flags.CustomBannerBlock(net.minecraft.world.item.DyeColor.WHITE, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(0.8F).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion()));
+            RegistryObject<net.minecraft.world.level.block.Block> wallBannerBlock = BLOCKS.register(regName + "_wall", () -> new com.hanxi.additional_flags.CustomWallBannerBlock(net.minecraft.world.item.DyeColor.WHITE, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(0.8F).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion()));
             BANNER_BLOCKS.add(bannerBlock);
             // 注册物品，绑定自定义方块，使用自定义 BannerItem
             BANNER_ITEMS.add(ITEMS.register(regName, () -> new com.hanxi.additional_flags.CustomBannerItem(
@@ -43,15 +44,15 @@ public class AdditionalFlagsMod {
         }
     }
 
-    // ...existing code...
-
     public AdditionalFlagsMod() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-    ITEMS.register(modEventBus);
-    BLOCKS.register(modEventBus);
+        ITEMS.register(modEventBus);
+        BLOCKS.register(modEventBus);
+        com.hanxi.additional_flags.ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         modEventBus.addListener(this::commonSetup);
-    modEventBus.addListener(this::clientSetup);
-    modEventBus.addListener(this::buildCreativeTab);
+        modEventBus.addListener(this::clientSetup);
+        modEventBus.addListener(this::buildCreativeTab);
+        modEventBus.addListener(this::registerRenderers);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
@@ -68,6 +69,13 @@ public class AdditionalFlagsMod {
                 event.accept(item.get());
             }
         }
+    }
+
+    private void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(
+            com.hanxi.additional_flags.ModBlockEntities.CUSTOM_BANNER.get(),
+            com.hanxi.additional_flags.client.CustomBannerRenderer::new
+        );
     }
 
     public static ResourceLocation id(String path) {

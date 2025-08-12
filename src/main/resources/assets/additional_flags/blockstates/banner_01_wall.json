@@ -1,8 +1,5 @@
 {
   "variants": {
-    "north": { "model": "additional_flags:block/banner_01_wall" },
-    "south": { "model": "additional_flags:block/banner_01_wall" },
-    "west": { "model": "additional_flags:block/banner_01_wall" },
-    "east": { "model": "additional_flags:block/banner_01_wall" }
+    "": { "model": "additional_flags:block/banner_01_wall" }
   }
 }

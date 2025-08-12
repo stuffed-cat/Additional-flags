@@ -3,7 +3,7 @@
 build/
 out/
 classes/
-
+run/
 # IntelliJ / Eclipse
 .idea/
 *.iml

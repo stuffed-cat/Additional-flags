@@ -91,7 +91,7 @@ public class CustomBannerRenderer implements BlockEntityRenderer<CustomBannerBlo
         float scale = Math.min(1f / imgW, 2.0f / imgH);
         // 正确居中偏移，内容区域中心对齐方块中心
         float offsetX = 1.45f - imgW * scale / 2f;
-        float offsetY = (1-imgH*scale)/2f;
+        float offsetY = 0 - minY * scale;
         System.out.println("[CustomBannerRenderer] scale="+scale+", offsetX="+offsetX+", offsetY="+offsetY);
         poseStack.pushPose();
         if (state.getBlock() instanceof BannerBlock) {
@@ -133,56 +133,59 @@ public class CustomBannerRenderer implements BlockEntityRenderer<CustomBannerBlo
         float x1 = imgW/2;
         float y0 = (1-imgH)/2;
         float y1 = (1+imgH)/2;
-        vertexConsumer.vertex(matrix, x0, y0, 0f)
+        float zOffset = -0.2F; // 防止Z-fighting
+        // 正面
+        vertexConsumer.vertex(matrix, x0, y0, zOffset)
             .color(255, 255, 255, 255)
             .uv(minX, maxY)
             .overlayCoords(packedOverlay)
             .uv2(packedLight)
             .normal(normal, 0, 0, -1)
             .endVertex();
-        vertexConsumer.vertex(matrix, x0, y1, 0f)
+        vertexConsumer.vertex(matrix, x0, y1, zOffset)
             .color(255, 255, 255, 255)
             .uv(minX, minY)
             .overlayCoords(packedOverlay)
             .uv2(packedLight)
             .normal(normal, 0, 0, -1)
             .endVertex();
-        vertexConsumer.vertex(matrix, x1, y1, 0f)
+        vertexConsumer.vertex(matrix, x1, y1, zOffset)
             .color(255, 255, 255, 255)
             .uv(maxX, minY)
             .overlayCoords(packedOverlay)
             .uv2(packedLight)
             .normal(normal, 0, 0, -1)
             .endVertex();
-        vertexConsumer.vertex(matrix, x1, y0, 0f)
+        vertexConsumer.vertex(matrix, x1, y0, zOffset)
             .color(255, 255, 255, 255)
             .uv(maxX, maxY)
             .overlayCoords(packedOverlay)
             .uv2(packedLight)
             .normal(normal, 0, 0, -1)
             .endVertex();
-        vertexConsumer.vertex(matrix, x1, y0, 0f)
+        // 背面
+        vertexConsumer.vertex(matrix, x1, y0, -zOffset)
             .color(255, 255, 255, 255)
             .uv(minX, maxY)
             .overlayCoords(packedOverlay)
             .uv2(packedLight)
             .normal(normal, 0, 0, 1)
             .endVertex();
-        vertexConsumer.vertex(matrix, x1, y1, 0f)
+        vertexConsumer.vertex(matrix, x1, y1, -zOffset)
             .color(255, 255, 255, 255)
             .uv(minX, minY)
             .overlayCoords(packedOverlay)
             .uv2(packedLight)
             .normal(normal, 0, 0, 1)
             .endVertex();
-        vertexConsumer.vertex(matrix, x0, y1, 0f)
+        vertexConsumer.vertex(matrix, x0, y1, -zOffset)
             .color(255, 255, 255, 255)
             .uv(maxX, minY)
             .overlayCoords(packedOverlay)
             .uv2(packedLight)
             .normal(normal, 0, 0, 1)
             .endVertex();
-        vertexConsumer.vertex(matrix, x0, y0, 0f)
+        vertexConsumer.vertex(matrix, x0, y0, -zOffset)
             .color(255, 255, 255, 255)
             .uv(maxX, maxY)
             .overlayCoords(packedOverlay)

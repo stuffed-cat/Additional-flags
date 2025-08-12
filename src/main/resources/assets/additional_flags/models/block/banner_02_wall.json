@@ -1,7 +1,7 @@
 {
-  "parent": "block/banner_wall",
+  "parent": "block/cube",
   "textures": {
-    "particle": "additional_flags:item/p02",
-    "base": "additional_flags:item/p02"
+  "particle": "additional_flags:entity/banner/p02",
+  "base": "additional_flags:entity/banner/p02"
   }
 }

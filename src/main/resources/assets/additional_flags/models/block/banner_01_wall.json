@@ -1,3 +1,7 @@
 {
-  "parent": "minecraft:block/wall_banner"
+  "parent": "block/cube",
+  "textures": {
+  "particle": "additional_flags:entity/banner/p01",
+  "base": "additional_flags:entity/banner/p01"
+  }
 }

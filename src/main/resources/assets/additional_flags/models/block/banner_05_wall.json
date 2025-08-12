@@ -1,0 +1,7 @@
+{
+  "parent": "block/banner_wall",
+  "textures": {
+    "particle": "additional_flags:item/p05",
+    "base": "additional_flags:item/p05"
+  }
+}

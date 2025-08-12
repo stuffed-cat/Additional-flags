@@ -1,0 +1,7 @@
+{
+  "parent": "block/banner",
+  "textures": {
+    "particle": "additional_flags:item/p01",
+    "base": "additional_flags:item/p01"
+  }
+}

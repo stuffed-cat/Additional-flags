@@ -90,8 +90,13 @@ public class CustomBannerRenderer implements BlockEntityRenderer<CustomBannerBlo
         float imgH = maxY - minY;
         float scale = Math.min(1f / imgW, 2.0f / imgH);
         // 正确居中偏移，内容区域中心对齐方块中心
-        float offsetX = 1.45f - imgW * scale / 2f;
+        float offsetX = 0.5f - imgW * scale / 2f;
         float offsetY = 0 - minY * scale;
+        if (state.getBlock() instanceof WallBannerBlock) {
+            scale = Math.min(1.0f / imgW, 1.0f / imgH);
+            offsetX = 1f - imgW * scale / 2f;
+            offsetY = 0 - minY * scale;
+        }
         System.out.println("[CustomBannerRenderer] scale="+scale+", offsetX="+offsetX+", offsetY="+offsetY);
         poseStack.pushPose();
         if (state.getBlock() instanceof BannerBlock) {

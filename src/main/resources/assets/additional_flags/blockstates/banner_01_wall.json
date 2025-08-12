@@ -1,5 +1,8 @@
 {
   "variants": {
-    "": { "model": "additional_flags:block/banner_01_wall" }
+    "facing=north": { "model": "additional_flags:block/banner_01_wall" },
+    "facing=south": { "model": "additional_flags:block/banner_01_wall" },
+    "facing=west":  { "model": "additional_flags:block/banner_01_wall" },
+    "facing=east":  { "model": "additional_flags:block/banner_01_wall" }
   }
 }

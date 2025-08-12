@@ -1,8 +1,8 @@
 {
   "variants": {
-    "north": { "model": "additional_flags:block/banner_60_wall" },
-    "south": { "model": "additional_flags:block/banner_60_wall" },
-    "west": { "model": "additional_flags:block/banner_60_wall" },
-    "east": { "model": "additional_flags:block/banner_60_wall" }
+    "facing=north": { "model": "additional_flags:block/banner_60_wall" },
+    "facing=south": { "model": "additional_flags:block/banner_60_wall" },
+    "facing=west":  { "model": "additional_flags:block/banner_60_wall" },
+    "facing=east":  { "model": "additional_flags:block/banner_60_wall" }
   }
 }

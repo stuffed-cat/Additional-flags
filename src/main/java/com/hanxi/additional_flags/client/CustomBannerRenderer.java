@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.util.Mth;
 import com.mojang.math.Axis;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class CustomBannerRenderer implements BlockEntityRenderer<CustomBannerBlockEntity> {
     private static final Map<ResourceLocation, float[]> boundsCache = new ConcurrentHashMap<>();
@@ -63,8 +64,24 @@ public class CustomBannerRenderer implements BlockEntityRenderer<CustomBannerBlo
     @Override
     public void render(CustomBannerBlockEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
         BlockState state = entity.getBlockState();
-        String regName = state.getBlock().getDescriptionId().replace("block.additional_flags.", "");
+        // 使用 Block 注册名，兼容新版 Forge
+        String regName = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        if (regName.endsWith("_wall")) {
+            regName = regName.substring(0, regName.length() - 5); // 去除 _wall
+        }
+        // 兼容所有资源路径，强制使用绝对路径
         ResourceLocation texture = new ResourceLocation("additional_flags", "textures/entity/banner/" + regName.replace("banner_", "p") + ".png");
+        // 检查资源是否存在，否则 fallback 到默认贴图
+        InputStream testStream = null;
+        try {
+            testStream = Minecraft.getInstance().getResourceManager().open(texture);
+        } catch (Exception e) {
+            System.out.println("[CustomBannerRenderer] 贴图不存在: " + texture + "，使用默认贴图");
+            texture = new ResourceLocation("minecraft", "textures/entity/banner/base.png");
+        } finally {
+            if (testStream != null) try { testStream.close(); } catch (Exception ignore) {}
+        }
+        System.out.println("[CustomBannerRenderer] banner texture path: " + texture);
         float[] bounds = getBounds(texture);
         float minX = bounds[0], maxX = bounds[1], minY = bounds[2], maxY = bounds[3];
         float imgW = maxX - minX;
@@ -79,18 +96,38 @@ public class CustomBannerRenderer implements BlockEntityRenderer<CustomBannerBlo
             poseStack.translate(0.5, 0, 0.5);
             poseStack.mulPose(Axis.YP.rotationDegrees(-rot));
             poseStack.translate(-0.5, 0, -0.5);
+            poseStack.translate(0.5 + offsetX, offsetY, 0.5);
         } else if (state.getBlock() instanceof WallBannerBlock) {
             Direction facing = state.getValue(WallBannerBlock.FACING);
             float rot = facing.toYRot();
-            poseStack.translate(0.5, 0, 0.5);
+            poseStack.translate(0.5, 0.0, 0.5);
             poseStack.mulPose(Axis.YP.rotationDegrees(-rot));
-            poseStack.translate(-0.5, 0, -0.5);
+            poseStack.translate(-0.5, 0.0, -0.5);
+            // 旗帜贴紧墙面，偏移量与原版一致
+            float wallOffset = 0.0625F + 0.375F; // 0.4375F
+            switch (facing) {
+                case NORTH:
+                    poseStack.translate(0.0, 0.0, -wallOffset);
+                    break;
+                case SOUTH:
+                    poseStack.translate(0.0, 0.0, wallOffset);
+                    break;
+                case WEST:
+                    poseStack.translate(-wallOffset, 0.0, 0.0);
+                    break;
+                case EAST:
+                    poseStack.translate(wallOffset, 0.0, 0.0);
+                    break;
+            }
+            poseStack.translate(0.0 + offsetX, offsetY, 0.0);
+        } else {
+            poseStack.translate(0.5 + offsetX, offsetY, 0.5);
         }
-        poseStack.translate(0.5 + offsetX, offsetY, 0.5);
         poseStack.scale(imgW*scale, imgH*scale, 0.01F);
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutout(texture));
         Matrix4f matrix = poseStack.last().pose();
         Matrix3f normal = poseStack.last().normal();
+        // 双面渲染，确保墙上也显示
         // 正面
         vertexConsumer.vertex(matrix, -0.5f, 0f, 0f)
             .color(255, 255, 255, 255)
@@ -120,7 +157,7 @@ public class CustomBannerRenderer implements BlockEntityRenderer<CustomBannerBlo
             .uv2(packedLight)
             .normal(normal, 0, 0, -1)
             .endVertex();
-        // 背面（顶点顺序与正面一致，UV不镜像）
+        // 背面
         vertexConsumer.vertex(matrix, 0.5f, 0f, 0f)
             .color(255, 255, 255, 255)
             .uv(minX, maxY)

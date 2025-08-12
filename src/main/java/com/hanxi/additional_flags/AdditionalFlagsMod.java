@@ -28,15 +28,17 @@ public class AdditionalFlagsMod {
     static {
         for (int i = 0; i < 90; i++) {
             String regName = String.format("banner_%02d", i + 1);
-                // 注册自定义旗帜方块
-                RegistryObject<net.minecraft.world.level.block.Block> bannerBlock = BLOCKS.register(regName, () -> new net.minecraft.world.level.block.BannerBlock(net.minecraft.world.item.DyeColor.WHITE, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(0.8F).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion()));
-                RegistryObject<net.minecraft.world.level.block.Block> wallBannerBlock = BLOCKS.register(regName + "_wall", () -> new net.minecraft.world.level.block.WallBannerBlock(net.minecraft.world.item.DyeColor.WHITE, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(0.8F).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion()));
+            String translationKey = "item.additional_flags." + regName;
+            // 注册自定义旗帜方块
+            RegistryObject<net.minecraft.world.level.block.Block> bannerBlock = BLOCKS.register(regName, () -> new net.minecraft.world.level.block.BannerBlock(net.minecraft.world.item.DyeColor.WHITE, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(0.8F).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion()));
+            RegistryObject<net.minecraft.world.level.block.Block> wallBannerBlock = BLOCKS.register(regName + "_wall", () -> new net.minecraft.world.level.block.WallBannerBlock(net.minecraft.world.item.DyeColor.WHITE, net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(0.8F).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion()));
             BANNER_BLOCKS.add(bannerBlock);
-            // 注册物品，绑定自定义方块
-            BANNER_ITEMS.add(ITEMS.register(regName, () -> new net.minecraft.world.item.BannerItem(
-                bannerBlock.get(),
-                wallBannerBlock.get(),
-                new Item.Properties()
+            // 注册物品，绑定自定义方块，使用自定义 BannerItem
+            BANNER_ITEMS.add(ITEMS.register(regName, () -> new com.hanxi.additional_flags.CustomBannerItem(
+                (net.minecraft.world.level.block.BannerBlock) bannerBlock.get(),
+                (net.minecraft.world.level.block.WallBannerBlock) wallBannerBlock.get(),
+                new Item.Properties(),
+                translationKey
             )));
         }
     }

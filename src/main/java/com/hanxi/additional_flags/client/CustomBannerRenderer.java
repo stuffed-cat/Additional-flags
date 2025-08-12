@@ -19,6 +19,11 @@ import javax.imageio.ImageIO;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.BannerBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
+import net.minecraft.util.Mth;
+import com.mojang.math.Axis;
 
 public class CustomBannerRenderer implements BlockEntityRenderer<CustomBannerBlockEntity> {
     private static final Map<ResourceLocation, float[]> boundsCache = new ConcurrentHashMap<>();
@@ -68,11 +73,25 @@ public class CustomBannerRenderer implements BlockEntityRenderer<CustomBannerBlo
         float offsetX = (1.0f - imgW*scale)/2f;
         float offsetY = (2.0f - imgH*scale)/2f;
         poseStack.pushPose();
+        // 处理方块方向
+        if (state.getBlock() instanceof BannerBlock) {
+            float rot = state.getValue(BannerBlock.ROTATION) * 360.0F / 16.0F;
+            poseStack.translate(0.5, 0, 0.5);
+            poseStack.mulPose(Axis.YP.rotationDegrees(-rot));
+            poseStack.translate(-0.5, 0, -0.5);
+        } else if (state.getBlock() instanceof WallBannerBlock) {
+            Direction facing = state.getValue(WallBannerBlock.FACING);
+            float rot = facing.toYRot();
+            poseStack.translate(0.5, 0, 0.5);
+            poseStack.mulPose(Axis.YP.rotationDegrees(-rot));
+            poseStack.translate(-0.5, 0, -0.5);
+        }
         poseStack.translate(0.5 + offsetX, offsetY, 0.5);
         poseStack.scale(imgW*scale, imgH*scale, 0.01F);
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutout(texture));
         Matrix4f matrix = poseStack.last().pose();
         Matrix3f normal = poseStack.last().normal();
+        // 正面
         vertexConsumer.vertex(matrix, -0.5f, 0f, 0f)
             .color(255, 255, 255, 255)
             .uv(minX, maxY)
@@ -100,6 +119,35 @@ public class CustomBannerRenderer implements BlockEntityRenderer<CustomBannerBlo
             .overlayCoords(packedOverlay)
             .uv2(packedLight)
             .normal(normal, 0, 0, -1)
+            .endVertex();
+        // 背面（顶点顺序与正面一致，UV不镜像）
+        vertexConsumer.vertex(matrix, 0.5f, 0f, 0f)
+            .color(255, 255, 255, 255)
+            .uv(minX, maxY)
+            .overlayCoords(packedOverlay)
+            .uv2(packedLight)
+            .normal(normal, 0, 0, 1)
+            .endVertex();
+        vertexConsumer.vertex(matrix, 0.5f, 1f, 0f)
+            .color(255, 255, 255, 255)
+            .uv(minX, minY)
+            .overlayCoords(packedOverlay)
+            .uv2(packedLight)
+            .normal(normal, 0, 0, 1)
+            .endVertex();
+        vertexConsumer.vertex(matrix, -0.5f, 1f, 0f)
+            .color(255, 255, 255, 255)
+            .uv(maxX, minY)
+            .overlayCoords(packedOverlay)
+            .uv2(packedLight)
+            .normal(normal, 0, 0, 1)
+            .endVertex();
+        vertexConsumer.vertex(matrix, -0.5f, 0f, 0f)
+            .color(255, 255, 255, 255)
+            .uv(maxX, maxY)
+            .overlayCoords(packedOverlay)
+            .uv2(packedLight)
+            .normal(normal, 0, 0, 1)
             .endVertex();
         poseStack.popPose();
     }

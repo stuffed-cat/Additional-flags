@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.hanxi.additional_flags.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "additional_flags.refmap.json",
+  "mixins": [
+    "BannerPatternRegistryMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
